@@ -16,11 +16,11 @@
 </p>
 
 
-这是一个 **Windows 版 Claude Desktop 第三方模型兼容性辅助工具**。它用于放开 Claude Desktop 本地的模型 ID 校验，让 Developer Mode 里的 Gateway / Mantle provider 可以填写服务商真实模型名，例如 `glm-5.2`，不用伪装成 `claude-*` 或 `anthropic/claude-*`。
+这是一个 **Windows 与 macOS 版 Claude Desktop 第三方模型兼容性辅助工具**。它用于放开 Claude Desktop 本地的模型 ID 校验，让 Developer Mode 里的 Gateway / Mantle provider 可以填写服务商真实模型名，例如 `glm-5.2`，不用伪装成 `claude-*` 或 `anthropic/claude-*`。
 
-本项目只面向 **Windows 版 Claude Desktop**。它不是 Claude Code，也不是网页 Claude。
+本项目面向 **Windows 与 macOS 版 Claude Desktop**。它不是 Claude Code，也不是网页 Claude。
 
-> **请按使用端选择：** 本项目专用于 **Windows 版 Claude Desktop**；[ClawGod](https://github.com/0Chencc/clawgod) 专用于 **Claude Code**，功能范围更广，维护也更完善。两者面向不同产品，并非替代关系。
+> **请按使用端选择：** 本项目用于 **Claude Desktop**；[ClawGod](https://github.com/0Chencc/clawgod) 用于 **Claude Code**。两者面向不同产品，并非替代关系。
 
 补丁有效时，最简单的方式仍然是直接填写真实第三方模型 ID。若 Claude Desktop 更新导致补丁失效，可以使用可选的 Hanako-style 本地 router，把真实上游模型伪装成 Claude 接受的模型名。见 [docs/hanako-style-router.zh-CN.md](docs/hanako-style-router.zh-CN.md)。
 
@@ -40,15 +40,29 @@
 
 ## 快速用法
 
+### macOS
+
+克隆仓库后运行：
+
+```bash
+node macos/claude-tweak-models.mjs detect
+node macos/claude-tweak-models.mjs install
+node macos/claude-tweak-models.mjs verify
+```
+
+Mac 工具不会修改 `/Applications/Claude.app`，而是在 `~/Applications/Claude Tweak Models.app` 创建并临时签名一个独立副本。详见 [macos/README.md](macos/README.md)。
+
+### Windows
+
 打开 PowerShell，直接运行这一行命令：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm 'https://raw.githubusercontent.com/Guojiz/claude-desktop-tweak-models/main/Run-Latest.ps1')"
 ```
 
-工具会打开一个小界面。先点 **Detect** 检测 Claude Desktop，再点 **Apply Patch** 应用修改。系统可能会弹出管理员权限确认，请允许。
+工具会打开一个小界面。先点 **Detect**，再点 **Apply Patch**。系统可能会弹出管理员权限确认。
 
-完成后，重新打开 Claude Desktop，在 Claude 自己的 third-party inference / models / providers 页面配置 provider。
+平台工具完成后，重新打开补丁版 Claude Desktop，在 Claude 自己的 third-party inference / models / providers 页面配置 provider。
 
 如果你想完整照着配置 GLM-5.2，请看：[GLM-5.2 接入 Claude Desktop 完整教程](docs/glm-5.2-claude-desktop-setup.zh-CN.md)。
 
@@ -57,7 +71,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm 'https://raw.gi
 1. 先打开一次 Claude Desktop。
 2. 在 Claude Desktop 设置里开启 Developer Mode。
 3. 进入 third-party inference / models / providers 相关页面一次。
-4. 运行上面的一行命令，点击 **Apply Patch**。
+4. 运行对应平台的工具并应用/安装补丁。
 5. 重新打开 Claude Desktop，然后添加或保存 provider。
 
 如果你已经先运行了本工具，也没关系。先完成修改，重新打开 Claude Desktop，再开启 Developer Mode 并配置 provider。
@@ -70,12 +84,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm 'https://raw.gi
 
 ## 它会做什么
 
-- 自动寻找已安装的 Windows 版 Claude Desktop。
-- 修改前自动关闭正在运行的 Claude Desktop 进程。
-- 检查 Claude Desktop 打包后的前端文件。
+- 检测已安装的 Claude Desktop 版本和已知校验片段。
 - 调整 Gateway / Mantle 的模型 ID 校验逻辑。
-- 在 `backups/<Claude package name>/` 下备份被修改的文件。
-- 提供 Detect、Apply Patch、Restore 三个界面按钮。
+- Windows 版会备份被修改的包文件，并提供 Detect、Apply Patch、Restore 操作。
+- macOS 版会创建独立 App 副本，更新 ASAR 文件/分块完整性和 plist 头哈希，再对所有嵌套代码做临时签名与验证。
 - 不保存、不打印、也不要求输入 API key。
 
 ## 它不会做什么
@@ -115,7 +127,15 @@ https://docs.bigmodel.cn/cn/guide/develop/claude/introduction
 
 ## 控制台用法
 
-如果你已经克隆了仓库，也可以直接运行主脚本：
+macOS：
+
+```bash
+node macos/claude-tweak-models.mjs detect
+node macos/claude-tweak-models.mjs install
+node macos/claude-tweak-models.mjs verify
+```
+
+Windows：
 
 ```powershell
 .\Patch-Claude-ThirdParty-Models.ps1
@@ -133,7 +153,8 @@ https://docs.bigmodel.cn/cn/guide/develop/claude/introduction
 ## 排错
 
 - 如果 Detect 显示找不到 Claude Desktop，先安装 Claude Desktop，打开一次，再重新运行脚本。
-- 如果 Apply Patch 请求管理员权限，请允许。
+- Windows 版如果 Apply Patch 请求管理员权限，请允许。
+- macOS 版不会自动覆盖现有管理副本；Claude 更新后请先保留或移动旧副本，再重新构建。
 - 如果 Claude 后续自动更新，修改可能被覆盖，重新运行脚本即可。
 - 如果脚本提示找不到已知校验片段，说明 Claude Desktop 更新了打包结构，需要更新匹配规则。
 - 如果模型能保存但发消息不回复，检查网络路线。实测推荐：VPN 开启，同时开启“中国大陆流量绕过 / 排除大陆流量”，让 `downloads.claude.ai` 可下载 Claude 运行时，让 `open.bigmodel.cn` 走国内线路。
@@ -144,7 +165,7 @@ https://docs.bigmodel.cn/cn/guide/develop/claude/introduction
 
 - 新版 Claude Desktop 打包结构变化；
 - 其他 Anthropic-compatible 模型服务配置样例；
-- Windows 版本差异；
+- macOS 与 Windows 版本差异；
 - 更清晰的教程截图或排错说明；
 - 检测逻辑、恢复逻辑和文档改进。
 
