@@ -398,25 +398,32 @@ async function collectSignableCode(root) {
   };
 }
 
-function signOne(target) {
+function signOne(target, entitlementsPath) {
   run("/usr/bin/codesign", [
     "--force",
     "--sign",
     "-",
-    // Do not preserve the original designated requirement. Anthropic's
-    // requirement is anchored to its Team ID and cannot be satisfied by an
-    // ad-hoc signature. Keeping it produces code that is sealed but fails
-    // codesign verification with "does not satisfy its designated Requirement".
-    "--preserve-metadata=identifier,entitlements,flags,runtime",
+    "--entitlements",
+    entitlementsPath,
+    // Do not preserve the original designated requirement or entitlements.
+    // Anthropic's Team ID, application identifier, shared Keychain groups,
+    // and restricted capabilities cannot be satisfied by an ad-hoc signature.
+    // Keep only the Electron runtime entitlements from the local plist.
+    "--preserve-metadata=identifier,flags,runtime",
     target,
   ]);
 }
 
 export async function signApp(appPath) {
+  const entitlementsPath = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "adhoc-entitlements.plist",
+  );
+  await assertFile(entitlementsPath, "macOS ad-hoc entitlements plist");
   const { binaries, bundles } = await collectSignableCode(appPath);
-  for (const binary of binaries) signOne(binary);
-  for (const bundle of bundles) signOne(bundle);
-  signOne(appPath);
+  for (const binary of binaries) signOne(binary, entitlementsPath);
+  for (const bundle of bundles) signOne(bundle, entitlementsPath);
+  signOne(appPath, entitlementsPath);
   return { binaries: binaries.length, bundles: bundles.length };
 }
 

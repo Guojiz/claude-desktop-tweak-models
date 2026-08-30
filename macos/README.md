@@ -10,9 +10,10 @@ It currently performs four coordinated changes:
 2. patches the same validation inside `app.asar` without changing archive offsets;
 3. recalculates the affected ASAR file-integrity blocks and the
    `ElectronAsarIntegrity` header hash;
-4. ad-hoc signs the managed app copy while preserving identifiers, entitlements,
-   flags, and runtime metadata. The original Team-ID-bound signing requirement
-   is intentionally replaced because an ad-hoc signature cannot satisfy it.
+4. ad-hoc signs the managed app copy with minimal Electron runtime entitlements.
+   Anthropic Team-ID, application-identifier, shared-Keychain, and other
+   restricted entitlements are intentionally removed because an ad-hoc
+   signature cannot satisfy them.
 
 ## Requirements
 
@@ -56,3 +57,8 @@ The helper does not copy, request, print, or change API keys and provider
 credentials. Local patch and signature verification do not prove that a chosen
 third-party provider accepts requests; that final test still depends on the
 provider configuration and account.
+
+The managed copy cannot inherit Anthropic-only shared Keychain groups or other
+Team-ID-bound capabilities. Existing Chromium profile state may still work, but
+authentication or features that require those restricted capabilities must be
+tested separately on each Claude Desktop release.
