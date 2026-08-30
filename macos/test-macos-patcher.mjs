@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile, cp } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, cp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -57,7 +57,6 @@ try {
   assert.equal(verifyAsarBuffer(patchedArchive).failures.length, 0);
   assert.match(asarHeaderHash(patchedArchive), /^[a-f0-9]{64}$/);
 
-  await writeFile(path.join(tempRoot, "result.txt"), "ok\n");
   console.log(
     JSON.stringify(
       {
@@ -75,4 +74,3 @@ try {
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
-

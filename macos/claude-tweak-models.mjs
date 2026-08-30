@@ -4,12 +4,10 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
   access,
-  lstat,
   mkdir,
   readFile,
   readdir,
   rename,
-  stat,
   writeFile,
 } from "node:fs/promises";
 import { constants as fsConstants, existsSync } from "node:fs";
