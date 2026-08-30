@@ -16,11 +16,11 @@
 </p>
 
 
-A **Windows-only helper for Claude Desktop**. It relaxes Claude Desktop's local model ID validation for third-party Gateway / Mantle providers, so a provider can use its real model name, such as `glm-5.2`, instead of a route that must look like an Anthropic model.
+A **Windows and macOS helper for Claude Desktop**. It relaxes Claude Desktop's local model ID validation for third-party Gateway / Mantle providers, so a provider can use its real model name, such as `glm-5.2`, instead of a route that must look like an Anthropic model.
 
-This project is for **Claude Desktop on Windows**. It is not Claude Code and not Claude Web.
+This project targets **Claude Desktop on Windows and macOS**. It is not Claude Code and not Claude Web.
 
-> **Choose by client:** this project is specifically for **Claude Desktop on Windows**. [ClawGod](https://github.com/0Chencc/clawgod) targets **Claude Code**, with a broader feature set and better maintenance. They serve different products and are not direct replacements.
+> **Choose by client:** this project is for **Claude Desktop**. [ClawGod](https://github.com/0Chencc/clawgod) targets **Claude Code**. They serve different products and are not direct replacements.
 
 The patch is still the simplest path when Claude Desktop accepts real third-party model IDs. If a Claude Desktop update breaks the patch, use the optional Hanako-style local router and expose the real upstream model as a Claude-looking model ID. See [docs/hanako-style-router.zh-CN.md](docs/hanako-style-router.zh-CN.md).
 
@@ -40,22 +40,36 @@ This project is not an official project of Anthropic, Claude, or any third-party
 
 ## Quick use
 
+### macOS
+
+Clone the repository, then run:
+
+```bash
+node macos/claude-tweak-models.mjs detect
+node macos/claude-tweak-models.mjs install
+node macos/claude-tweak-models.mjs verify
+```
+
+The macOS helper leaves `/Applications/Claude.app` untouched and creates an ad-hoc-signed managed copy at `~/Applications/Claude Tweak Models.app`. See [macos/README.md](macos/README.md).
+
+### Windows
+
 Open PowerShell and run the one-line launcher from this repository:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command "iex (irm 'https://raw.githubusercontent.com/Guojiz/claude-desktop-tweak-models/main/Run-Latest.ps1')"
 ```
 
-The helper opens a small Windows UI. Click **Detect** to inspect your Claude Desktop installation, then **Apply Patch** to apply the change. Windows may ask for administrator permission.
+The helper opens a small Windows UI. Click **Detect**, then **Apply Patch**. Windows may ask for administrator permission.
 
-After it finishes, reopen Claude Desktop and configure your provider in Claude Desktop's own third-party inference / models / providers page.
+After the platform helper finishes, reopen the patched Claude Desktop app and configure your provider in Claude Desktop's own third-party inference / models / providers page.
 
 ## Recommended order
 
 1. Open Claude Desktop once.
 2. Enable Developer Mode in Claude Desktop settings.
 3. Open the third-party inference / models / providers page once.
-4. Run the one-line launcher above and click **Apply Patch**.
+4. Run the helper for your platform and apply/install the patch.
 5. Reopen Claude Desktop, then add or save your provider.
 
 If you already ran the helper first, that is also fine. Apply the change, reopen Claude Desktop, enable Developer Mode, then configure the provider.
@@ -68,12 +82,10 @@ Use it when you want multiple providers, or when a Claude Desktop update makes r
 
 ## What it does
 
-- Finds the installed Windows Claude Desktop package.
-- Closes running Claude Desktop processes before making changes.
-- Checks Claude Desktop's bundled frontend files.
+- Detects the installed Claude Desktop build and known validation patterns.
 - Adjusts the Gateway / Mantle model ID validation logic.
-- Backs up changed files under `backups/<Claude package name>/`.
-- Provides a simple UI with Detect, Apply Patch, and Restore buttons.
+- On Windows, backs up changed package files and provides Detect, Apply Patch, and Restore actions.
+- On macOS, creates a separate managed app copy, updates ASAR file/block integrity and the plist header hash, then ad-hoc signs and verifies all nested code.
 - Does not store, print, or request any API key.
 
 ## What it does not do
@@ -111,7 +123,15 @@ https://docs.bigmodel.cn/cn/guide/develop/claude/introduction
 
 ## Console use
 
-If you cloned the repository locally, you can also run the main script directly:
+macOS:
+
+```bash
+node macos/claude-tweak-models.mjs detect
+node macos/claude-tweak-models.mjs install
+node macos/claude-tweak-models.mjs verify
+```
+
+Windows:
 
 ```powershell
 .\Patch-Claude-ThirdParty-Models.ps1
@@ -129,7 +149,8 @@ Common parameters:
 ## Troubleshooting
 
 - If Detect says Claude Desktop was not found, install Claude Desktop, open it once, then rerun the helper.
-- If Apply Patch asks for administrator permission, approve it.
+- On Windows, approve the administrator request if Apply Patch needs it.
+- On macOS, the installer refuses to overwrite an existing managed copy; keep or move that copy before rebuilding after an update.
 - If Claude updates later, rerun the helper because the changed files may be replaced.
 - If the script says no known validation snippet was found, Claude Desktop changed its bundled structure and this matching rule needs an update.
 
@@ -139,7 +160,7 @@ Issues, pull requests, and compatibility notes are welcome, especially for:
 
 - Claude Desktop packaging changes;
 - other Anthropic-compatible model provider examples;
-- Windows version differences;
+- macOS and Windows version differences;
 - clearer screenshots or troubleshooting notes;
 - detection, restore, and documentation improvements.
 
